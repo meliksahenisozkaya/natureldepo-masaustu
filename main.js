@@ -1,7 +1,7 @@
 // Naturel Depo — masaüstü uygulaması (Windows + macOS)
 // Canlı siteyi (natureldepo.vercel.app) kendi penceresinde açar.
 // Veriler bulutta kalır; site güncellendiğinde uygulama da kendiliğinden güncel olur.
-const { app, BrowserWindow, Menu, shell, session, systemPreferences, dialog } = require('electron');
+const { app, BrowserWindow, Menu, shell, session, systemPreferences, dialog, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const guncelle = require('./guncelle');
@@ -53,8 +53,9 @@ function pencereAc() {
     backgroundColor: '#0e0e10',
     icon: path.join(__dirname, 'build', 'icon.png'),
     show: false,
-    autoHideMenuBar: true,
+    autoHideMenuBar: false,
     webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -85,6 +86,10 @@ function pencereAc() {
     if (/^https?:/.test(url)) shell.openExternal(url);
   });
 
+  // Her sayfa yüklenişinde güncelleme şeridini yeniden göster
+  pencere.webContents.on('did-finish-load', seritGoster);
+  pencere.webContents.on('did-navigate-in-page', seritGoster);
+
   pencere.on('page-title-updated', e => e.preventDefault());   // pencere adı hep "Stok & Analiz"
   pencere.loadURL(ADRES);
 }
@@ -105,7 +110,7 @@ function izinleriAyarla() {
               dialog.showMessageBox(pencere, {
                 type: 'warning',
                 message: 'Kamera izni verilmedi',
-                detail: 'Barkod okutmak için Sistem Ayarları → Gizlilik ve Güvenlik → Kamera bölümünden "Naturel Depo" uygulamasına izin verin.'
+                detail: 'Barkod okutmak için Sistem Ayarları → Gizlilik ve Güvenlik → Kamera bölümünden "Stok & Analiz" uygulamasına izin verin.'
               });
               return cevap(false);
             }
@@ -119,21 +124,60 @@ function izinleriAyarla() {
   ses.setPermissionCheckHandler((wc, izin, kaynak) => siteMi(kaynak) && ['media', 'clipboard-read', 'clipboard-sanitized-write', 'notifications', 'fullscreen'].includes(izin));
 }
 
+function git(hash) {
+  if (!pencere || pencere.isDestroyed()) return;
+  const cur = pencere.webContents.getURL();
+  if (siteMi(cur)) {
+    pencere.webContents.executeJavaScript('location.hash = ' + JSON.stringify(hash) + ';').catch(() => {});
+  } else {
+    pencere.loadURL(ADRES + (hash ? '#' + hash : ''));
+  }
+}
+
+// Güncelleme şeridi: pencerenin altında, yeni sürüm varken görünür
+function seritGoster() {
+  if (!pencere || pencere.isDestroyed() || !siteMi(pencere.webContents.getURL())) return;
+  const d = guncelle.durum();
+  let metin = '', dugme = '';
+  if (d.tur === 'hazir') { metin = 'Yeni sürüm ' + d.surum + ' indirildi.'; dugme = 'Güncellemeyi kur'; }
+  else if (d.tur === 'mac') { metin = 'Yeni sürüm ' + d.surum + ' çıktı.'; dugme = 'İndir'; }
+  else if (d.tur === 'iniyor') { metin = 'Yeni sürüm ' + d.surum + ' indiriliyor… %' + (d.yuzde || 0); }
+  const kod = '(function(m,b){var s=document.getElementById("sa-guncelleme");' +
+    'if(!m){if(s)s.remove();return;}' +
+    'if(!s){s=document.createElement("div");s.id="sa-guncelleme";' +
+    's.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-radius:999px;background:#171a2b;color:#fff;border:1px solid #e8893f;box-shadow:0 12px 30px rgba(0,0,0,.45);font:600 14px -apple-system,Segoe UI,Roboto,Arial,sans-serif";' +
+    'document.body.appendChild(s);}' +
+    's.innerHTML="";var t=document.createElement("span");t.textContent=m;s.appendChild(t);' +
+    'if(b){var k=document.createElement("button");k.textContent=b;k.style.cssText="border:0;border-radius:999px;padding:8px 16px;background:#e8893f;color:#fff;font:700 14px inherit;cursor:pointer";' +
+    'k.onclick=function(){window.stokAnalizUygulama&&window.stokAnalizUygulama.guncellemeyiKur();};s.appendChild(k);}' +
+    '})(' + JSON.stringify(metin) + ',' + JSON.stringify(dugme) + ');';
+  pencere.webContents.executeJavaScript(kod).catch(() => {});
+}
+
 function menuKur() {
   const mac = process.platform === 'darwin';
+  const d = guncelle.durum();
+  const guncelOge = d.tur === 'hazir' ? { label: '⬇ Güncellemeyi Kur (' + d.surum + ')', click: () => guncelle.kur() }
+    : d.tur === 'mac' ? { label: '⬇ Yeni Sürümü İndir (' + d.surum + ')', click: () => guncelle.kur() }
+    : d.tur === 'iniyor' ? { label: 'Güncelleme iniyor… %' + (d.yuzde || 0), enabled: false }
+    : { label: 'Güncellemeleri Denetle…', click: () => guncelle.elleDenetle() };
+
+  const uygulama = {
+    label: mac ? 'Stok & Analiz' : 'Uygulama',
+    submenu: [
+      ...(mac ? [{ role: 'about', label: 'Stok & Analiz Hakkında' }, { type: 'separator' }] : []),
+      { label: 'Ana Ekran', accelerator: 'CmdOrCtrl+Shift+A', click: () => git('') },
+      { label: 'Yönetim Paneli', accelerator: 'CmdOrCtrl+Shift+Y', click: () => git('yonetim') },
+      { type: 'separator' },
+      guncelOge,
+      { label: 'Sürüm ' + app.getVersion(), enabled: false },
+      { type: 'separator' },
+      ...(mac ? [{ role: 'hide', label: 'Gizle' }, { role: 'hideOthers', label: 'Diğerlerini Gizle' }, { type: 'separator' }] : []),
+      { role: 'quit', label: 'Çık' }
+    ]
+  };
   const sablon = [
-    ...(mac ? [{
-      label: 'Stok & Analiz',
-      submenu: [
-        { role: 'about', label: 'Stok & Analiz Hakkında' },
-        { label: 'Güncellemeleri Denetle…', click: () => guncelle.elleDenetle() },
-        { type: 'separator' },
-        { role: 'hide', label: 'Gizle' },
-        { role: 'hideOthers', label: 'Diğerlerini Gizle' },
-        { type: 'separator' },
-        { role: 'quit', label: 'Çık' }
-      ]
-    }] : []),
+    uygulama,
     {
       label: 'Düzen',
       submenu: [
@@ -149,7 +193,6 @@ function menuKur() {
     {
       label: 'Görünüm',
       submenu: [
-        { label: 'Ana Ekran', click: () => pencere && pencere.loadURL(ADRES) },
         { role: 'reload', label: 'Yenile' },
         { role: 'forceReload', label: 'Tamamen Yenile' },
         { type: 'separator' },
@@ -167,14 +210,8 @@ function menuKur() {
         { role: 'close', label: 'Kapat' }
       ]
     },
-    ...(mac ? [] : [{
-      label: 'Yardım',
-      submenu: [
-        { label: 'Güncellemeleri Denetle…', click: () => guncelle.elleDenetle() },
-        { type: 'separator' },
-        { label: 'Sürüm ' + app.getVersion(), enabled: false }
-      ]
-    }])
+    // Yeni sürüm hazırsa menü çubuğunda doğrudan görünsün
+    ...((d.tur === 'hazir' || d.tur === 'mac') ? [{ label: d.tur === 'hazir' ? '⬇ Güncellemeyi Kur' : '⬇ Yeni Sürüm', submenu: [guncelOge] }] : [])
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(sablon));
 }
@@ -186,7 +223,15 @@ app.whenReady().then(() => {
   izinleriAyarla();
   menuKur();
   pencereAc();
-  guncelle.baslat();
+  ipcMain.on('guncelleme-kur', () => guncelle.kur());
+  let son = '';
+  guncelle.baslat((d) => {
+    const anahtar = d.tur + '|' + d.surum + '|' + Math.floor((d.yuzde || 0) / 10);
+    if (anahtar === son) return;
+    son = anahtar;
+    menuKur();
+    seritGoster();
+  });
 });
 
 // Pencere kapanınca uygulama tamamen kapanır (Mac dahil)
