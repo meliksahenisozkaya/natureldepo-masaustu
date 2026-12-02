@@ -1,7 +1,7 @@
 {
   "name": "naturel-depo",
   "productName": "Naturel Depo",
-  "version": "1.2.1",
+  "version": "1.3.1",
   "description": "Naturel Depo stok takip masaüstü uygulaması",
   "author": "Özkaya Gıda",
   "main": "main.js",
@@ -29,6 +29,7 @@
     "files": [
       "main.js",
       "guncelle.js",
+      "preload.js",
       "hata.html",
       "build/icon.png"
     ],

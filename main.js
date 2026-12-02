@@ -88,6 +88,14 @@ function pencereAc() {
 
   // Her sayfa yüklenişinde güncelleme şeridini yeniden göster
   pencere.webContents.on('did-finish-load', seritGoster);
+  pencere.webContents.on('did-finish-load', yonetimDugmesi);
+  // Kısayollar sayfa tuşları yakalasa bile çalışsın
+  pencere.webContents.on('before-input-event', (e, g) => {
+    if (g.type !== 'keyDown' || !(g.control || g.meta) || !g.shift || g.alt) return;
+    const t = String(g.key || '').toLowerCase();
+    if (t === 'y') { e.preventDefault(); git('yonetim'); }
+    else if (t === 'a') { e.preventDefault(); git(''); }
+  });
   pencere.webContents.on('did-navigate-in-page', seritGoster);
 
   pencere.on('page-title-updated', e => e.preventDefault());   // pencere adı hep "Stok & Analiz"
@@ -126,12 +134,30 @@ function izinleriAyarla() {
 
 function git(hash) {
   if (!pencere || pencere.isDestroyed()) return;
-  const cur = pencere.webContents.getURL();
-  if (siteMi(cur)) {
-    pencere.webContents.executeJavaScript('location.hash = ' + JSON.stringify(hash) + ';').catch(() => {});
+  if (siteMi(pencere.webContents.getURL())) {
+    // aynı adrese tekrar gidilse de ekran yenilensin
+    const kod = '(function(h){if(location.hash.replace("#","")===h){location.hash="";}setTimeout(function(){location.hash=h;},30);})(' + JSON.stringify(hash) + ');';
+    pencere.webContents.executeJavaScript(kod).catch(() => {});
   } else {
     pencere.loadURL(ADRES + (hash ? '#' + hash : ''));
   }
+}
+
+// Sol alt köşede "Yönetim Paneli" düğmesi (yalnızca programda; sitenin işleyişine dokunmaz)
+function yonetimDugmesi() {
+  if (!pencere || pencere.isDestroyed() || !siteMi(pencere.webContents.getURL())) return;
+  const kod = '(function(){if(document.getElementById("sa-yonetim"))return;' +
+    'var b=document.createElement("button");b.id="sa-yonetim";b.type="button";b.title="Yönetim paneline gir (Ctrl+Shift+Y)";' +
+    'b.innerHTML=\'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Yönetim Paneli</span>\';' +
+    'b.style.cssText="position:fixed;left:16px;bottom:16px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:9px 15px 9px 12px;border-radius:999px;border:1px solid #f97316;background:rgba(20,18,16,.92);color:#fff;font:600 13.5px -apple-system,Segoe UI,Roboto,Arial,sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.45);backdrop-filter:blur(8px)";' +
+    'b.onmouseenter=function(){b.style.background="#f97316";};b.onmouseleave=function(){b.style.background="rgba(20,18,16,.92)";};' +
+    'b.onclick=function(){if(location.hash==="#yonetim"){location.hash="";}setTimeout(function(){location.hash="yonetim";},30);};' +
+    'document.body.appendChild(b);' +
+    'function yer(){var h=location.hash==="#yonetim";b.style.display=h?"none":"flex";' +
+    'var n=[].slice.call(document.querySelectorAll("nav")).filter(function(x){var r=x.getBoundingClientRect();return r.height>0&&r.bottom>=innerHeight-2&&r.width>innerWidth/2;})[0];' +
+    'b.style.bottom=(n?(n.getBoundingClientRect().height+12):16)+"px";}' +
+    'yer();addEventListener("hashchange",function(){setTimeout(yer,60);});addEventListener("resize",yer);setInterval(yer,1500);})();';
+  pencere.webContents.executeJavaScript(kod).catch(() => {});
 }
 
 // Güncelleme şeridi: pencerenin altında, yeni sürüm varken görünür
