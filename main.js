@@ -5,6 +5,7 @@ const { app, BrowserWindow, Menu, shell, session, systemPreferences, dialog, ipc
 const path = require('path');
 const fs = require('fs');
 const guncelle = require('./guncelle');
+const KOR = fs.readFileSync(path.join(__dirname, 'kor.css'), 'utf8'); // Personel Takibi görünümü
 
 const ADRES = 'https://natureldepo.vercel.app/';
 const ALAN = 'natureldepo.vercel.app';
@@ -50,7 +51,7 @@ function pencereAc() {
     x: b.x, y: b.y, width: b.width || 1360, height: b.height || 860,
     minWidth: 900, minHeight: 600,
     title: 'Stok & Analiz',
-    backgroundColor: '#0e0e10',
+    backgroundColor: '#0a0807',
     icon: path.join(__dirname, 'build', 'icon.png'),
     show: false,
     autoHideMenuBar: false,
@@ -87,6 +88,8 @@ function pencereAc() {
   });
 
   // Her sayfa yüklenişinde güncelleme şeridini yeniden göster
+  // Görünüm: her sayfa açılışında Kor temasını ekle (sitenin işleyişine dokunmaz)
+  pencere.webContents.on('dom-ready', () => { if (siteMi(pencere.webContents.getURL())) pencere.webContents.insertCSS(KOR).catch(() => {}); });
   pencere.webContents.on('did-finish-load', seritGoster);
   pencere.webContents.on('did-finish-load', yonetimDugmesi);
   // Kısayollar sayfa tuşları yakalasa bile çalışsın
@@ -171,10 +174,10 @@ function seritGoster() {
   const kod = '(function(m,b){var s=document.getElementById("sa-guncelleme");' +
     'if(!m){if(s)s.remove();return;}' +
     'if(!s){s=document.createElement("div");s.id="sa-guncelleme";' +
-    's.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-radius:999px;background:#171a2b;color:#fff;border:1px solid #e8893f;box-shadow:0 12px 30px rgba(0,0,0,.45);font:600 14px -apple-system,Segoe UI,Roboto,Arial,sans-serif";' +
+    's.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-radius:999px;background:linear-gradient(180deg,rgba(40,24,14,.96),rgba(22,16,12,.96));color:#fff;border:0;box-shadow:inset 0 0 0 1px rgba(255,138,61,.35),0 0 24px rgba(255,90,20,.25),0 12px 30px rgba(0,0,0,.5);font:600 14px -apple-system,Segoe UI,Roboto,Arial,sans-serif";' +
     'document.body.appendChild(s);}' +
     's.innerHTML="";var t=document.createElement("span");t.textContent=m;s.appendChild(t);' +
-    'if(b){var k=document.createElement("button");k.textContent=b;k.style.cssText="border:0;border-radius:999px;padding:8px 16px;background:#e8893f;color:#fff;font:700 14px inherit;cursor:pointer";' +
+    'if(b){var k=document.createElement("button");k.textContent=b;k.style.cssText="border:0;border-radius:999px;padding:8px 16px;background:linear-gradient(180deg,#ff7a2e,#ff5a14 55%,#e84a0c);box-shadow:0 0 16px rgba(255,90,20,.35);color:#fff;font:700 14px inherit;cursor:pointer";' +
     'k.onclick=function(){window.stokAnalizUygulama&&window.stokAnalizUygulama.guncellemeyiKur();};s.appendChild(k);}' +
     '})(' + JSON.stringify(metin) + ',' + JSON.stringify(dugme) + ');';
   pencere.webContents.executeJavaScript(kod).catch(() => {});

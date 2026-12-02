@@ -120,7 +120,7 @@ input[type=checkbox]:checked::after{transform:translateX(12px);background:#fff}
   header .logo-k{width:36px!important;height:36px!important;box-shadow:none!important;padding:2px!important}
   header .geri-btn{color:#7a4b3a!important;padding:2px!important}
   /* bağlantı durumu sol menünün dibinde */
-  #e-uygulama header .senkron,#e-analiz header .senkron{position:fixed;left:26px;bottom:22px;color:#a59d96!important;font-size:12.5px}
+  #e-uygulama header .senkron,#e-analiz header .senkron{position:fixed;left:26px;bottom:72px;color:#a59d96!important;font-size:12.5px}
   /* sekmeler: gömük ray, seçili sekme kabarık hap + parlayan nokta */
   #e-uygulama nav,#e-analiz nav{position:fixed!important;left:14px!important;right:auto!important;top:118px!important;bottom:auto!important;
     width:calc(var(--k-sol) - 28px)!important;display:flex!important;flex-direction:column;gap:4px;padding:6px!important;z-index:6!important;
@@ -139,3 +139,13 @@ input[type=checkbox]:checked::after{transform:translateX(12px);background:#fff}
   .bildirim{bottom:24px!important;left:calc(50% + var(--k-sol) / 2)!important}
   .secim-bar{left:calc(var(--k-sol) + 24px)!important}
 }
+
+/* sayılar: hafif ışıltı */
+.ozet .genis b{color:#fff!important;text-shadow:0 1px 12px rgba(120,30,0,.45)}
+.ozet div:not(.genis) b{text-shadow:0 0 18px currentColor}
+
+/* sol alt köşedeki Yönetim Paneli düğmesi: Kor tarzı */
+#sa-yonetim{left:14px!important;width:calc(var(--k-sol) - 28px);justify-content:center;border:0!important;border-radius:12px!important;
+  background:var(--k-kabarik)!important;box-shadow:var(--k-kab)!important;color:#e6e0da!important;font-family:"Barlow",system-ui,sans-serif!important;font-size:14px!important}
+#sa-yonetim:hover{color:#fff!important;filter:brightness(1.12);box-shadow:var(--k-kab),0 0 0 1px rgba(255,138,61,.4),0 0 16px rgba(255,90,20,.25)!important}
+#sa-yonetim svg{color:#ff8a3d}
