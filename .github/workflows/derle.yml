@@ -1,0 +1,78 @@
+name: Derle ve yayınla (Windows + macOS)
+
+# package.json içindeki "version" artırılıp gönderildiğinde yeni sürüm yayınlanır,
+# kurulu uygulamalar bu sürümü kendiliğinden bulur.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  surum:
+    runs-on: ubuntu-latest
+    outputs:
+      v: ${{ steps.s.outputs.v }}
+      yeni: ${{ steps.s.outputs.yeni }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -p "require('./package.json').version")
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "yeni=hayir" >> "$GITHUB_OUTPUT"; else echo "yeni=evet" >> "$GITHUB_OUTPUT"; fi
+
+  derle:
+    needs: surum
+    if: needs.surum.outputs.yeni == 'evet'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            komut: dist:win
+          - os: macos-15-intel
+            komut: dist:mac
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run ${{ matrix.komut }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}
+          path: |
+            dist/*.exe
+            dist/*.exe.blockmap
+            dist/latest.yml
+            dist/*.dmg
+
+  yayinla:
+    needs: [surum, derle]
+    if: ${{ !cancelled() && needs.surum.outputs.yeni == 'evet' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: cikti
+          merge-multiple: true
+      - run: ls -la cikti
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.surum.outputs.v }}
+          name: Naturel Depo ${{ needs.surum.outputs.v }}
+          make_latest: true
+          body: |
+            **Windows:** Naturel-Depo-Kurulum-${{ needs.surum.outputs.v }}.exe dosyasını indirip çalıştırın. Kurulu uygulama yeni sürümleri kendiliğinden indirir.
+            **Mac:** Naturel-Depo-${{ needs.surum.outputs.v }}-Mac.dmg dosyasını açın, Naturel Depo'yu Uygulamalar klasörüne sürükleyin. İlk açılışta simgeye sağ tıklayıp "Aç" deyin.
+          files: cikti/*

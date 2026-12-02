@@ -1,0 +1,55 @@
+{
+  "name": "naturel-depo",
+  "productName": "Naturel Depo",
+  "version": "1.1.0",
+  "description": "Naturel Depo stok takip masaüstü uygulaması",
+  "author": "Özkaya Gıda",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.ozkayagida.natureldepo",
+    "productName": "Naturel Depo",
+    "copyright": "Özkaya Gıda",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "guncelle.js", "hata.html", "build/icon.png"],
+    "publish": [{ "provider": "github", "owner": "meliksahenisozkaya", "repo": "natureldepo-masaustu", "releaseType": "release" }],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "artifactName": "Naturel-Depo-Kurulum-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Naturel Depo",
+      "language": "1055"
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "icon": "build/icon.png",
+      "category": "public.app-category.business",
+      "identity": null,
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "NSCameraUsageDescription": "Çuval barkodlarını ve karekodları okumak için kamera kullanılır."
+      },
+      "artifactName": "Naturel-Depo-${version}-Mac.${ext}"
+    },
+    "dmg": { "title": "Naturel Depo" }
+  }
+}
