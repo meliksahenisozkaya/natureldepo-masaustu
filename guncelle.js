@@ -29,7 +29,7 @@ function windowsKur() {
   autoUpdater.autoInstallOnAppQuit = true;
 
   autoUpdater.on('update-not-available', () => {
-    if (elle) mesaj({ type: 'info', message: 'Naturel Depo güncel', detail: 'Kullandığınız sürüm (' + app.getVersion() + ') en son sürüm.' });
+    if (elle) mesaj({ type: 'info', message: 'Stok & Analiz güncel', detail: 'Kullandığınız sürüm (' + app.getVersion() + ') en son sürüm.' });
     elle = false;
   });
   autoUpdater.on('update-available', (b) => {
@@ -47,7 +47,7 @@ function windowsKur() {
       type: 'info',
       buttons: ['Şimdi yeniden başlat', 'Sonra'],
       defaultId: 0, cancelId: 1,
-      message: 'Naturel Depo ' + b.version + ' hazır',
+      message: 'Stok & Analiz ' + b.version + ' hazır',
       detail: 'Güncellemeyi kurmak için uygulama birkaç saniyeliğine kapanıp yeniden açılacak. "Sonra" derseniz uygulamayı kapattığınızda kendiliğinden kurulur.'
     });
     if (c.response === 0) setImmediate(() => autoUpdater.quitAndInstall(true, true));
@@ -65,7 +65,7 @@ async function macKontrol() {
     const surum = String(s.tag_name || '').replace(/^v/, '');
     const dmg = (s.assets || []).find(a => /\.dmg$/i.test(a.name));
     if (!yeniMi(surum, app.getVersion()) || !dmg) {
-      if (elle) mesaj({ type: 'info', message: 'Naturel Depo güncel', detail: 'Kullandığınız sürüm (' + app.getVersion() + ') en son sürüm.' });
+      if (elle) mesaj({ type: 'info', message: 'Stok & Analiz güncel', detail: 'Kullandığınız sürüm (' + app.getVersion() + ') en son sürüm.' });
       return;
     }
     if (!elle && macBildirilen === surum) return;
@@ -74,8 +74,8 @@ async function macKontrol() {
       type: 'info',
       buttons: ['Yeni sürümü indir', 'Sonra'],
       defaultId: 0, cancelId: 1,
-      message: 'Naturel Depo ' + surum + ' çıktı',
-      detail: 'Şu an ' + app.getVersion() + ' sürümünü kullanıyorsunuz. İnen dosyayı açıp Naturel Depo\'yu yine Uygulamalar klasörüne sürükleyin ve "Değiştir" deyin.'
+      message: 'Stok & Analiz ' + surum + ' çıktı',
+      detail: 'Şu an ' + app.getVersion() + ' sürümünü kullanıyorsunuz. İnen dosyayı açıp Stok & Analiz\'i yine Uygulamalar klasörüne sürükleyin ve "Değiştir" deyin.'
     });
     if (c.response === 0) shell.openExternal(dmg.browser_download_url);
   } catch (h) {

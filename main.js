@@ -49,7 +49,7 @@ function pencereAc() {
   pencere = new BrowserWindow({
     x: b.x, y: b.y, width: b.width || 1360, height: b.height || 860,
     minWidth: 900, minHeight: 600,
-    title: 'Naturel Depo',
+    title: 'Stok & Analiz',
     backgroundColor: '#0e0e10',
     icon: path.join(__dirname, 'build', 'icon.png'),
     show: false,
@@ -85,6 +85,7 @@ function pencereAc() {
     if (/^https?:/.test(url)) shell.openExternal(url);
   });
 
+  pencere.on('page-title-updated', e => e.preventDefault());   // pencere adı hep "Stok & Analiz"
   pencere.loadURL(ADRES);
 }
 
@@ -122,9 +123,9 @@ function menuKur() {
   const mac = process.platform === 'darwin';
   const sablon = [
     ...(mac ? [{
-      label: 'Naturel Depo',
+      label: 'Stok & Analiz',
       submenu: [
-        { role: 'about', label: 'Naturel Depo Hakkında' },
+        { role: 'about', label: 'Stok & Analiz Hakkında' },
         { label: 'Güncellemeleri Denetle…', click: () => guncelle.elleDenetle() },
         { type: 'separator' },
         { role: 'hide', label: 'Gizle' },
@@ -179,7 +180,7 @@ function menuKur() {
 }
 
 app.setName('Naturel Depo');
-app.setAboutPanelOptions({ applicationName: 'Naturel Depo', applicationVersion: app.getVersion(), copyright: 'Özkaya Gıda' });
+app.setAboutPanelOptions({ applicationName: 'Stok & Analiz', applicationVersion: app.getVersion(), copyright: 'Özkaya Gıda' });
 
 app.whenReady().then(() => {
   izinleriAyarla();
