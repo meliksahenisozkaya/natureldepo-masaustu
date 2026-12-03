@@ -149,3 +149,30 @@ input[type=checkbox]:checked::after{transform:translateX(12px);background:#fff}
   background:var(--k-kabarik)!important;box-shadow:var(--k-kab)!important;color:#e6e0da!important;font-family:"Barlow",system-ui,sans-serif!important;font-size:14px!important}
 #sa-yonetim:hover{color:#fff!important;filter:brightness(1.12);box-shadow:var(--k-kab),0 0 0 1px rgba(255,138,61,.4),0 0 16px rgba(255,90,20,.25)!important}
 #sa-yonetim svg{color:#ff8a3d}
+
+/* ---------- PIN ekranı: Personel Takibi kilit ekranı gibi ---------- */
+#pin-ekran{background:#0a0807 var(--k-bg) center/cover no-repeat!important}
+#pin-ekran .pin-ic{position:relative;width:min(380px,100%)!important;padding:34px 30px 30px;border-radius:24px;
+  background:var(--k-yuzey);border:1px solid rgba(255,255,255,.055);box-shadow:var(--k-panel);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#pin-ekran .pin-ic::before{content:"";position:absolute;left:18%;right:18%;top:-1px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,#ffb347,#ffe0b0,#ffb347,transparent);box-shadow:0 0 18px 2px rgba(255,140,40,.55),0 0 60px 10px rgba(255,90,20,.25)}
+#pin-ekran .pin-logo{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 auto;border-radius:18px;font-size:30px;
+  background:var(--k-kuyu);box-shadow:var(--k-gom)}
+#pin-ekran .pin-baslik{color:#fff!important;font-weight:700!important;letter-spacing:-.2px!important;margin-top:14px!important;font-size:24px!important}
+#pin-ekran .pin-alt{color:#8c847d!important}
+#pin-ekran .pin-kutu{padding:14px 0;margin:22px auto 8px!important;width:210px;border-radius:999px;background:var(--k-kuyu);box-shadow:var(--k-gom)}
+#pin-ekran .pin-kutu i{border:0!important;background:#2c2a28!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.7)}
+#pin-ekran .pin-kutu i.dolu{background:#ff8a3d!important;box-shadow:0 0 6px 1px #ff5a14,0 0 16px 3px rgba(255,90,20,.5)!important}
+#pin-ekran .pin-mesaj{color:#ff5c50!important}
+#pin-ekran .pin-geri{color:#8c847d!important;opacity:1!important;margin-top:6px!important}
+#pin-ekran .pin-geri:hover{color:#ff8a3d!important}
+#pin-ekran .pin-tus{gap:10px!important;margin-top:16px!important}
+#pin-ekran .pin-tus button{height:58px!important;border:0!important;border-radius:14px!important;background:var(--k-kabarik)!important;box-shadow:var(--k-kab)!important;
+  color:#ece7e2!important;font-size:22px!important;font-weight:600!important;transition:filter .15s,box-shadow .15s}
+#pin-ekran .pin-tus button:hover{filter:brightness(1.15)}
+#pin-ekran .pin-tus button:active{box-shadow:var(--k-gom)!important;transform:none!important;filter:none}
+#pin-ekran .pin-tus .pin-yildiz{color:#ff8a3d!important}
+
+/* yönetim paneli ekranı */
+#e-yonetim{background:transparent!important}
+.yon-bas b{color:#ff8a3d!important}

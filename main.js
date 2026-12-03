@@ -146,7 +146,7 @@ function git(hash) {
   }
 }
 
-// Sol alt köşede "Yönetim Paneli" düğmesi (yalnızca programda; sitenin işleyişine dokunmaz)
+// Ana ekranın sol alt köşesinde "Yönetim Paneli" düğmesi (yalnızca programda; sitenin işleyişine dokunmaz)
 function yonetimDugmesi() {
   if (!pencere || pencere.isDestroyed() || !siteMi(pencere.webContents.getURL())) return;
   const kod = '(function(){if(document.getElementById("sa-yonetim"))return;' +
@@ -156,7 +156,7 @@ function yonetimDugmesi() {
     'b.onmouseenter=function(){b.style.background="#f97316";};b.onmouseleave=function(){b.style.background="rgba(20,18,16,.92)";};' +
     'b.onclick=function(){if(location.hash==="#yonetim"){location.hash="";}setTimeout(function(){location.hash="yonetim";},30);};' +
     'document.body.appendChild(b);' +
-    'function yer(){var h=location.hash==="#yonetim";b.style.display=h?"none":"flex";' +
+    'function yer(){var ana=document.getElementById("e-secim"),pin=document.getElementById("pin-ekran");var g=ana&&!ana.classList.contains("gizli")&&ana.offsetParent!==null&&!(pin&&!pin.classList.contains("gizli"))&&location.hash!=="#yonetim";b.style.display=g?"flex":"none";' +
     'var n=[].slice.call(document.querySelectorAll("nav")).filter(function(x){var r=x.getBoundingClientRect();return r.height>0&&r.bottom>=innerHeight-2&&r.width>innerWidth/2;})[0];' +
     'b.style.bottom=(n?(n.getBoundingClientRect().height+12):16)+"px";}' +
     'yer();addEventListener("hashchange",function(){setTimeout(yer,60);});addEventListener("resize",yer);setInterval(yer,1500);})();';
